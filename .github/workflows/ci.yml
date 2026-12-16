@@ -24,7 +24,7 @@ jobs:
           cache: maven
 
       - name: Tests JUnit
-        run: bash ./mvnw -B test -Dtest='!RunCucumberTest'
+        run: mvn -B test -Dtest='!RunCucumberTest'
 
   acceptance:
     name: Tests d'acceptation (API et interface)
@@ -44,7 +44,7 @@ jobs:
         run: google-chrome --version
 
       - name: Tests Cucumber
-        run: bash ./mvnw -B test -Dtest=RunCucumberTest
+        run: mvn -B test -Dtest=RunCucumberTest
 
       - name: Publier le rapport Cucumber
         if: always()
