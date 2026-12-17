@@ -1,5 +1,6 @@
 package com.universite.gestion.controller;
-
+import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
 import com.universite.gestion.model.Etudiant;
 import com.universite.gestion.repository.EtudiantRepository;
 import org.springframework.http.HttpStatus;
@@ -34,9 +35,31 @@ public class EtudiantController {
 
     // CREATE : ajouter un étudiant
     @PostMapping
-    public ResponseEntity<Etudiant> ajouter(@RequestBody Etudiant etudiant) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(repository.save(etudiant));
+    public ResponseEntity<?> ajouter(@RequestBody Etudiant etudiant) {
+
+        // Vérifier le nom
+        if (etudiant.getNom() == null || etudiant.getNom().isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Le nom est obligatoire"));
+        }
+
+        // Vérifier le format de l'email
+        if (etudiant.getEmail() == null ||
+                !etudiant.getEmail().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Email invalide"));
+        }
+
+        // Enregistrer l'étudiant
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(repository.saveAndFlush(etudiant));
+
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "Cet email est déjà utilisé"));
+        }
     }
 
     // UPDATE : modifier un étudiant
