@@ -1,6 +1,8 @@
 package com.universite.gestion.cucumber;
+
 import org.openqa.selenium.remote.RemoteWebDriver;
 import java.net.URI;
+
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
@@ -25,6 +27,8 @@ public class UiSteps {
     private int port;
 
     private WebDriver driver;
+
+    private String nomAjoute;
 
     @Before("@ui or @smoke")
     public void ouvrirLeNavigateur() throws Exception {
@@ -97,6 +101,26 @@ public class UiSteps {
                         d.findElement(By.id("message")).getText()
                 )
         );
+    }
+
+    // Smoke Test
+
+    @Quand("j'ajoute depuis l'interface un étudiant avec un email unique")
+    public void jAjouteUnEtudiantUnique() {
+
+        String suffixe = String.valueOf(System.currentTimeMillis());
+
+        nomAjoute = "Smoke " + suffixe;
+
+        jAjouteDepuisLInterface(
+                nomAjoute,
+                "smoke" + suffixe + "@univ.ma"
+        );
+    }
+
+    @Alors("l'étudiant ajouté apparaît dans la liste affichée")
+    public void lEtudiantAjouteApparait() {
+        lEtudiantApparait(nomAjoute);
     }
 
     private void saisir(String identifiant, String valeur) {
